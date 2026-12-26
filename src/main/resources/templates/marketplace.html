@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TechStore A | Marketplace</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #172033;
+        }
+
+        header {
+            background: #14213d;
+            color: white;
+            padding: 28px 5%;
+        }
+
+        header h1 { margin: 0 0 8px; }
+
+        main {
+            max-width: 1200px;
+            padding: 24px;
+            margin: auto;
+        }
+
+        section {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px #0000000d;
+            overflow-x: auto;
+        }
+
+        h2 { margin-top: 0; }
+
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: end;
+            gap: 12px;
+        }
+
+        label {
+            display: grid;
+            gap: 6px;
+            flex: 1;
+            min-width: 130px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            width: 100%;
+        }
+
+        button {
+            border: 0;
+            padding: 11px 15px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover { opacity: .85; }
+
+        .danger { background: #dc2626; }
+        .secondary { background: #64748b; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th { background: #f8fafc; }
+
+        .badge {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .local {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .external {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .warning {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 16px;
+            border-radius: 8px;
+        }
+
+        #message { color: #dc2626; }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>TechStore A</h1>
+    <div>Electronics Marketplace | Imam Hossain</div>
+</header>
+
+<main>
+
+    <section>
+        <h2 id="formTitle">Add Product</h2>
+
+        <form id="productForm">
+            <input type="hidden" id="productId">
+
+            <label>
+                Product name
+                <input id="name" maxlength="120" required>
+            </label>
+
+            <label>
+                Category
+                <input id="category" maxlength="80" required>
+            </label>
+
+            <label>
+                Price (PLN)
+                <input id="price" type="number"
+                       min="0" max="9999999999.99" step="0.01" required>
+            </label>
+
+            <label>
+                Stock
+                <input id="stock" type="number"
+                       min="0" max="2147483647" step="1" required>
+            </label>
+
+            <button type="submit">Save Product</button>
+            <button type="button" class="secondary" id="cancel">
+                Cancel
+            </button>
+        </form>
+
+        <p id="message" role="alert"></p>
+    </section>
+
+    <section>
+        <h2>Our Products</h2>
+        <span class="badge local">Local Database</span>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price (PLN)</th>
+                    <th>Stock</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="p : ${localProducts}">
+                    <td th:text="${p.id}"></td>
+                    <td th:text="${p.name}"></td>
+                    <td th:text="${p.category}"></td>
+                    <td th:text="${p.price}"></td>
+                    <td th:text="${p.stock}"></td>
+                    <td>
+                        <button class="edit"
+                                type="button"
+                                th:attr="data-id=${p.id},
+                                         data-name=${p.name},
+                                         data-category=${p.category},
+                                         data-price=${p.price},
+                                         data-stock=${p.stock}">
+                            Edit
+                        </button>
+
+                        <button class="delete danger"
+                                type="button"
+                                th:attr="data-id=${p.id}">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(localProducts)}">
+                    <td colspan="6">No local products yet.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>External Supplier Products</h2>
+        <span class="badge external">
+            TechStore B — Muhammadjon Negmatov
+        </span>
+
+        <p th:if="${!externalAvailable}" class="warning">
+            Partner API is temporarily unavailable.
+            Local product management remains operational.
+        </p>
+
+        <table th:if="${externalAvailable}">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Category</th>
+                    <th>Price (PLN)</th>
+                    <th>Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr th:each="p : ${externalProducts}">
+                    <td th:text="${p.id()}"></td>
+                    <td th:text="${p.name()}"></td>
+                    <td th:text="${p.category()}"></td>
+                    <td th:text="${p.price()}"></td>
+                    <td th:text="${p.stock()}"></td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(externalProducts)}">
+                    <td colspan="5">No external products available.</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+</main>
+
+<footer>
+    Imam Hossain — 73947 |
+    Muhammadjon Negmatov — 68899 |
+    Vistula University
+</footer>
+
+<script>
+    const field = id => document.getElementById(id);
+    const form = field("productForm");
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        const id = field("productId").value;
+
+        const product = {
+            name: field("name").value,
+            category: field("category").value,
+            price: Number(field("price").value),
+            stock: Number(field("stock").value)
+        };
+
+        try {
+            const response = await fetch(
+                id ? `/api/products/${id}` : "/api/products",
+                {
+                    method: id ? "PUT" : "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(product)
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error("Save failed: HTTP " + response.status);
+            }
+
+            location.reload();
+
+        } catch (error) {
+            field("message").textContent = error.message;
+        }
+    });
+
+    document.querySelectorAll(".edit").forEach(button => {
+        button.addEventListener("click", () => {
+            field("productId").value = button.dataset.id;
+            field("name").value = button.dataset.name;
+            field("category").value = button.dataset.category;
+            field("price").value = button.dataset.price;
+            field("stock").value = button.dataset.stock;
+            field("formTitle").textContent = "Edit Product";
+            window.scrollTo({top: 0, behavior: "smooth"});
+        });
+    });
+
+    document.querySelectorAll(".delete").forEach(button => {
+        button.addEventListener("click", async () => {
+            if (!confirm("Delete this product?")) return;
+
+            try {
+                const response = await fetch(
+                    `/api/products/${button.dataset.id}`,
+                    {method: "DELETE"}
+                );
+
+                if (!response.ok) {
+                    throw new Error("Delete failed: HTTP " + response.status);
+                }
+
+                location.reload();
+
+            } catch (error) {
+                field("message").textContent = error.message;
+            }
+        });
+    });
+
+    field("cancel").addEventListener("click", () => {
+        form.reset();
+        field("productId").value = "";
+        field("formTitle").textContent = "Add Product";
+        field("message").textContent = "";
+    });
+</script>
+
+</body>
+</html>
